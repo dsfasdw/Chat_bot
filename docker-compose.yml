@@ -1,0 +1,56 @@
+services:
+  # Backend API Server
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    working_dir: /app
+    volumes:
+      - ./server:/app
+    environment:
+      MONGO_URL: mongodb://mongo:27017/auth_db1
+      PORT: 5000
+      JWT_SECRET: mysecretkey
+      NODE_ENV: development
+      MYSQL_HOST: localhost
+      MYSQL_USER: root
+      MYSQL_PASSWORD: James123#
+      MYSQL_DATABASE: barangay_alert
+      MAILTRAP_TOKEN: 93fda9b143065de2006399da25469670
+      MAILTRAP_ENDPOINT: http://send.api.mailtrap.io
+      CLIENT_URL: http://localhost:5000
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # MongoDB Database
+  mongo:
+    image: mongo:6
+    restart: always
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend Client
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    working_dir: /app
+    # volumes:
+    #   - ./client:/app
+    environment:
+      NODE_ENV: development
+
+volumes:
+  mongo_data:
